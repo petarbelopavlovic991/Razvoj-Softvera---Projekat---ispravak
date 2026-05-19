@@ -12,7 +12,7 @@ const ProductCard = ({ product }) => {
       >
         <img 
           src={product.image} 
-          alt={product.title} 
+          alt={product.name} 
           className="w-full h-48 object-cover transition-transform group-hover:scale-105" 
         />
         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
@@ -22,7 +22,7 @@ const ProductCard = ({ product }) => {
 
       <div onClick={() => openModal(product)} className="cursor-pointer">
         <span className="text-[10px] font-bold text-blue-600 uppercase tracking-widest">{product.category}</span>
-        <h3 className="font-bold dark:text-white text-lg line-clamp-1 mb-1">{product.title}</h3>
+        <h3 className="font-bold dark:text-white text-lg line-clamp-1 mb-1">{product.name}</h3>
         <p className="text-2xl font-black dark:text-white mb-4">${product.price}</p>
       </div>
 

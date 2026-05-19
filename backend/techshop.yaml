@@ -1,0 +1,267 @@
+openapi: "3.0.0"
+
+info:
+  title: "TechShop API"
+  version: "1.0.0"
+  description: "API za TechShop - prodavnicu kompjuterskog hardvera"
+
+servers:
+  - url: http://localhost:5000/api
+
+paths:
+  /products:
+    get:
+      tags:
+        - "Products"
+      summary: "Prikaz svih proizvoda"
+      description: "Vraća listu svih proizvoda iz baze"
+      operationId: api.getProducts
+      responses:
+        "200":
+          description: "Lista svih proizvoda"
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+    post:
+      tags:
+        - "Products"
+      summary: "Dodavanje novog proizvoda"
+      description: "Kreira novi proizvod sa svim podacima"
+      operationId: api.createProduct
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  description: "Naziv proizvoda"
+                  type: string
+                  example: "NVIDIA GeForce RTX 4090"
+                price:
+                  description: "Cena proizvoda"
+                  type: number
+                  format: float
+                  example: 1599.99
+                category:
+                  description: "Kategorija proizvoda (gpu, cpu, ram, ssd, monitor)"
+                  type: string
+                  example: "gpu"
+                description:
+                  description: "Opis proizvoda"
+                  type: string
+                  example: "24GB GDDR6X, Ada Lovelace arhitektura, DLSS 3.0"
+                image:
+                  description: "URL link do slike proizvoda"
+                  type: string
+                  example: "https://images.unsplash.com/photo-1591488320449-011701bb6704?w=500"
+                badge:
+                  description: "Oznaka proizvoda (Popular, Novo, Best Buy, Rasprodaja)"
+                  type: string
+                  example: "Popular"
+                rating:
+                  description: "Ocena proizvoda (1.0 - 5.0)"
+                  type: number
+                  format: float
+                  example: 4.8
+              required:
+                - name
+                - price
+                - image
+              example:
+                name: "NVIDIA GeForce RTX 4090"
+                price: 1599.99
+                category: "gpu"
+                description: "24GB GDDR6X, Ada Lovelace arhitektura, DLSS 3.0"
+                image: "https://images.unsplash.com/photo-1591488320449-011701bb6704?w=500"
+                badge: "Popular"
+                rating: 4.8
+      responses:
+        "201":
+          description: "Proizvod uspešno kreiran"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/{id}:
+    get:
+      tags:
+        - "Products"
+      summary: "Prikaz jednog proizvoda"
+      description: "Vraća proizvod sa datim ID-em"
+      operationId: api.getProductById
+      parameters:
+        - name: id
+          in: path
+          description: "ID proizvoda"
+          required: true
+          schema:
+            type: integer
+            example: 1
+      responses:
+        "200":
+          description: "Uspešno vraćen proizvod"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: "Proizvod nije pronađen"
+
+    put:
+      tags:
+        - "Products"
+      summary: "Izmena proizvoda"
+      description: "Menja podatke o proizvodu"
+      operationId: api.updateProduct
+      parameters:
+        - name: id
+          in: path
+          description: "ID proizvoda koji se menja"
+          required: true
+          schema:
+            type: integer
+            example: 1
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  description: "Novi naziv proizvoda"
+                  type: string
+                  example: "NVIDIA GeForce RTX 4090 Ti"
+                price:
+                  description: "Nova cena proizvoda"
+                  type: number
+                  format: float
+                  example: 1799.99
+                category:
+                  description: "Nova kategorija"
+                  type: string
+                  example: "gpu"
+                description:
+                  description: "Novi opis proizvoda"
+                  type: string
+                  example: "24GB GDDR6X, Ada Lovelace, najjaca kartica"
+                image:
+                  description: "Novi URL link do slike"
+                  type: string
+                  example: "https://images.unsplash.com/photo-1591488320449-011701bb6704?w=500"
+                badge:
+                  description: "Nova oznaka"
+                  type: string
+                  example: "Best Buy"
+                rating:
+                  description: "Nova ocena"
+                  type: number
+                  format: float
+                  example: 4.9
+              example:
+                name: "NVIDIA GeForce RTX 4090 Ti"
+                price: 1799.99
+                category: "gpu"
+                description: "24GB GDDR6X, Ada Lovelace, najjaca kartica"
+                image: "https://images.unsplash.com/photo-1591488320449-011701bb6704?w=500"
+                badge: "Best Buy"
+                rating: 4.9
+      responses:
+        "200":
+          description: "Proizvod uspešno izmenjen"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: "Proizvod nije pronađen"
+
+    delete:
+      tags:
+        - "Products"
+      summary: "Brisanje proizvoda"
+      description: "Briše proizvod iz baze"
+      operationId: api.deleteProduct
+      parameters:
+        - name: id
+          in: path
+          description: "ID proizvoda za brisanje"
+          required: true
+          schema:
+            type: integer
+            example: 1
+      responses:
+        "200":
+          description: "Proizvod uspešno obrisan"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Uspešno obrisano"
+        "404":
+          description: "Proizvod nije pronađen"
+
+components:
+  schemas:
+    Product:
+      type: object
+      x-tablename: product
+      properties:
+        id:
+          description: "Jedinstveni identifikator proizvoda"
+          type: integer
+          x-primary-key: true
+          x-autoincrement: true
+          example: 1
+        name:
+          description: "Naziv proizvoda"
+          type: string
+          example: "NVIDIA GeForce RTX 4090"
+        price:
+          description: "Cena proizvoda"
+          type: number
+          format: float
+          example: 1599.99
+        category:
+          description: "Kategorija proizvoda"
+          type: string
+          x-column-kwargs:
+            default: "other"
+          example: "gpu"
+        description:
+          description: "Opis proizvoda"
+          type: string
+          x-column-kwargs:
+            nullable: true
+          example: "24GB GDDR6X, Ada Lovelace arhitektura"
+        image:
+          description: "URL link do slike proizvoda"
+          type: string
+          example: "https://images.unsplash.com/photo-1591488320449-011701bb6704?w=500"
+        badge:
+          description: "Oznaka proizvoda"
+          type: string
+          x-column-kwargs:
+            nullable: true
+          example: "Popular"
+        rating:
+          description: "Ocena proizvoda"
+          type: number
+          format: float
+          x-column-kwargs:
+            default: 4.5
+          example: 4.8
+      required:
+        - name
+        - price
+        - image

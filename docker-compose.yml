@@ -1,41 +1,40 @@
 version: '3.8'
 
 services:
-  db:
+
+  postgres_db:
     image: postgres:15-alpine
-    container_name: techshop_db_container
-    restart: always
+    container_name: postgres_db
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: petar123
-      POSTGRES_DB: techshop_db
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
     ports:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
-  backend:
+  flask_backend:
     build: ./backend
     container_name: flask_backend
-    restart: always
     ports:
       - "5000:5000"
-    environment:
-      - DATABASE_URL=postgresql://postgres:petar123@db:5432/techshop_db
     depends_on:
-      - db
+      postgres_db:
+        condition: service_healthy
 
-  frontend:
+  react_frontend:
     build: ./frontend
     container_name: react_frontend
-    restart: always
     ports:
       - "5173:5173"
     depends_on:
-      - backend
-    volumes:
-      - ./frontend:/app
-      - /app/node_modules
+      - flask_backend
 
 volumes:
   postgres_data:
